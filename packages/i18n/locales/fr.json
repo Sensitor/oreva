@@ -190,25 +190,16 @@
       "chipOther": "Autre option",
       "tags": "Étiquettes",
       "iconButtons": "Boutons icône",
-      "iconNote": "Le bouton flottant se place au-dessus d'une carte ou d'une photo.",
+      "iconNote": "Le bouton rond en papier se pose sur une photographie ou sur la carte.",
       "rows": "Lignes",
       "rowLink": "Ligne de lien",
       "rowHint": "Ouvre un autre écran",
       "rowToggle": "Ligne avec interrupteur",
-      "progress": "Progression"
+      "progress": "Progression",
+      "pill": "Pilule, avec une flèche"
     },
     "signatures": {
-      "line": "Filets et tampons",
-      "lineNote": "Des filets droits, comme sur un programme imprimé : sous un titre, au-dessus de l'onglet actif, et pour la progression, avec un carré tamponné à chaque étape faite.",
       "lineProgress": "Progression du programme",
-      "cover": "Blocs imprimés",
-      "coverKicker": "Semaine 1 · Jour 3",
-      "coverTitle": "Dos long, centre calme",
-      "coverMeta": "Texte d'exemple pour le guide de style",
-      "header": "En-tête éditorial",
-      "headerKicker": "Monaco · Cette semaine",
-      "headerTitle": "Découvrir",
-      "headerIntro": "Le haut d'un écran principal : le bandeau entre deux filets, puis le titre en serif.",
       "icons": "Icônes",
       "iconsNote": "Dessinées sur une grille de 24, d'un seul trait de 1,5 aux extrémités arrondies.",
       "iconNames": {
@@ -225,15 +216,22 @@
         "breath": "Souffle",
         "near": "Près de moi"
       },
-      "cutPaper": "Papier découpé",
-      "cutPaperNote": "Des formes plates découpées à la main, un peu irrégulières, posées seulement aux moments forts : le bloc du jour, une séance terminée, votre semaine. Aucun dégradé, aucune photo qui se ferait passer pour vraie.",
-      "shapeNames": {
-        "sun": "Soleil",
-        "leaf": "Feuille",
-        "seed": "Graine",
-        "pebble": "Galet"
-      },
-      "weekExample": "Semaine d'exemple : 2 séances"
+      "weekExample": "Semaine d’exemple : 2 séances",
+      "laLigne": "La Ligne",
+      "laLigneNote": "Un seul trait tracé à la main, qui se dessine une fois, utilisé avec parcimonie : sous la salutation de Today et à la fin d’une séance.",
+      "photo": "Photographie",
+      "photoNote": "Seulement pour les séances et programmes d’ORÉVA : bord à bord, ou en couvertures 4:5. Jamais le studio, l’instructeur ou le cours d’un partenaire (C-8).",
+      "dropCap": "Lettrine",
+      "dropCapNote": "La page d’un partenaire s’ouvre sur sa teinte avec son initiale, ton sur ton : la typographie et la couleur plutôt qu’une photo de banque d’images.",
+      "monograms": "Monogrammes",
+      "monogramsNote": "Les initiales sur une teinte, dans un fin anneau iris un peu écarté, comme un sceau. En serif à partir de 52 pt, en sans-serif en dessous.",
+      "week": "La semaine",
+      "weekNote": "Sept cercles, remplis en iris pour chaque jour où une séance a été terminée sur ce téléphone ; aujourd’hui cerclé d’iris.",
+      "facts": "Bandeau d’informations",
+      "tabs": "Vues",
+      "tabsNote": "Deux vues d’un même écran ; le trait iris glisse sur un ressort, comme la barre d’onglets.",
+      "tabOne": "Programmes",
+      "tabTwo": "Séances"
     }
   },
   "a11y": {

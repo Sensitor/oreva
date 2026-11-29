@@ -66,12 +66,9 @@ export const motion = {
     base: 180,
     /** Screen entrance. */
     entrance: 240,
-    slow: 320,
     /** Progress lines and rings. */
     progress: 600,
   },
-  /** Delay between staggered items in an entrance (first five only). */
-  stagger: 40,
   /** Cubic-bezier control points. */
   easing: {
     standard: [0.2, 0, 0, 1],
@@ -79,11 +76,6 @@ export const motion = {
   },
   /** Pressed buttons and cards scale to this. */
   pressScale: 0.98,
-  spring: {
-    damping: 18,
-    stiffness: 180,
-    mass: 1,
-  },
   /**
    * Springs for the editorial screens (Reanimated): no bounce you can see,
    * just weight. `press` answers the finger, `gentle` places content.

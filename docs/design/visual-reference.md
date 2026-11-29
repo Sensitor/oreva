@@ -47,27 +47,31 @@ Manrope for the interface, **Cormorant Garamond** for editorial titles and numer
 ### Shape, depth, motion
 
 * **Spacing:** 4-point grid, screen gutter 20, section rhythm 40 / 56.
-* **Radii:** 4 tags, 10 inputs, 14 tickets and rows, 22 images and sheets, 28 hero covers, pill for buttons and chips only.
+* **Radii:** 2 to 8 for tags and small marks, 20 cards and fields, 24 covers, 28 sheets over a hero, pill for buttons, chips and round buttons.
 * **Elevation:** mostly tone and hairlines; one warm plum-tinted shadow for things that float (tab bar, sheets, map preview).
-* **Motion:** press 120 ms, tab 180 ms, entrance 240 ms with a 40 ms stagger, progress 600 ms; eased, never bouncy. With Reduce Motion, instant or a simple fade.
+* **Motion:** springs with no visible bounce (press, gentle), entrances 460 ms, 70 ms apart, photographs settling in 800 ms, progress 600 ms. With Reduce Motion, instant or a simple fade.
 
 ### Imagery
 
-Real photography only, licensed or shot with documented written permission. Never AI-generated images presented as real people, studios or classes. Until real photos exist, there is no placeholder imagery: screens are typographic (printed programme), with flat **cut-paper shapes** (sun, leaf, seed, stone) at strong moments only (`apps/mobile/src/ui/CutShape.tsx`). No gradients (decision C-9).
+Real photography only, licensed or shot with documented written permission. Never AI-generated images presented as real people, studios or classes. **ORÉVA's own sessions and programs** use a small, coherent set of photographs with one shared grade (`docs/design/photography.md`). **Partners** (studios, instructors, classes) never wear a stock photograph: their pages are typographic, a drop cap on their tint and monograms, until they supply their own photos with permission (decision C-10). No gradients.
 
 ### Living style guide
 
 Profile → Design system (development and staging builds) shows the tokens as the app renders them, with type samples in English, French and Russian.
 
-### Components and signatures (phase B)
+### Components and signatures (editorial direction, C-10)
 
-* **Buttons:** primary (plum, cream label), secondary (plum outline), paper (on plum or tinted backgrounds), accent (lavender, ink label, at most once per screen), quiet (sand), text (iris link). One primary action per screen.
-* **Chips and tabs:** selection shown by weight and edge as well as color, and announced.
-* **Printed programme (C-9):** a masthead between two rules (ORÉVA and the context), serif titles, section titles on a plum rule, facts with dotted leaders, large serif numerals (time, day, chapter), flat blocks with almost square corners, a docked tab bar under a plum rule.
-* **Rules and stamps:** straight rules under titles and above the active tab; progress as a rule that fills, with a square stamped for each step.
-* **Cut paper:** hand-cut flat shapes laid at strong moments only (Today, a finished session, the week as seven stones). Never a gradient, never a copy of an artwork.
-* **Icons:** ORÉVA icons on a 24 grid, single 1.5 stroke, round ends, for navigation and practice; Lucide only for utilities.
-* **Press:** 0.98 scale in 120 ms; a dim instead with Reduce Motion. Haptics stay rare: selection on chips and tabs, a light tap on primary buttons.
+All in `apps/mobile/src/ui/editorial/`, shown on Profile → Design system.
+
+* **Buttons:** pills; primary plum with a cream label, secondary outline; one primary action per screen, often kept at the bottom of a detail page.
+* **Heroes:** a photograph edge to edge for ORÉVA's content (`EditorialHero`), or a partner's tint with a serif drop cap (`TypeHero`); a cream sheet laid over it (28 pt corners) and a round paper back button.
+* **La Ligne:** one hand-drawn stroke that draws itself once, under Today's greeting and at the end of a session only.
+* **Monograms:** serif initials on a tint in a fine iris ring (sans under 52 pt); Circles add their members as small seals around a medallion.
+* **Progress:** a fine iris thread that grows to its real value; in the player, one segment per exercise; the week as seven rings.
+* **Rows and facts:** rows on fine rules, no boxes; facts side by side between two hairlines (`FactStrip`).
+* **Views and tabs:** a short iris rule that slides on a spring, in Practice and in the tab bar.
+* **Icons:** ORÉVA icons on a 24 grid, single 1.5 stroke, round ends; Lucide only for utilities.
+* **Motion:** Reanimated, on the UI thread; firm press spring, gentle placing spring, entrances 70 ms apart (first five only), photographs settling from 104%. Every animation has a Reduce Motion version. Haptics stay rare: selection, a light tap on primary actions, one success at the end of a session.
 
 The founders' reference is a three-screen Pilates app concept: a Home screen, a session overview ("Pilates Primer") and an exercise player. It's the main design inspiration for ORÉVA. We follow its spirit and layout language, and refine it for accessibility, three languages and ORÉVA's own content rules.
 
