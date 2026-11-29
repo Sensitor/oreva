@@ -71,6 +71,7 @@ Until step 3 is done, the workflow stops with "No ORÉVA Preview build exists ye
 - **"The EXPO_TOKEN secret is missing":** add it (setup step 1).
 - **A build is started on every merge:** the fingerprint computed in CI differs from the build's. Compare them: `cd apps/mobile && npx eas-cli@latest fingerprint:compare`. The usual cause is an environment variable read by `app.config.ts` that is set in one place and not the other.
 - **The update does not show:** close ORÉVA Preview completely and open it again. Check on expo.dev (project → Updates) that the update is on the `preview` branch and has the same runtime version as the installed build.
+- **"Installing eas-cli failed … Trying again in 60 seconds":** eas-cli is installed fresh from npm, and during a package release npm can briefly list a version whose dependency is not published yet. The workflow tries once more a minute later. If the second try fails too, wait a few minutes and re-run the failed job (Actions → the run → Re-run jobs → Re-run failed jobs).
 - **Roll back:** publish the previous good commit by running the workflow by hand from it, or republish with `npx eas-cli@latest update:republish` (see `eas update:republish --help`).
 
 ## Files

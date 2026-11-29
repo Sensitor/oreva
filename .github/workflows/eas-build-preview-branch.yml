@@ -63,7 +63,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # eas-cli is installed fresh from npm, so its dependencies resolve to the
+      # latest published versions. During a package release npm can briefly
+      # list a version whose own dependency is not published yet (27 Nov 2026:
+      # @babel/traverse 7.29.16 arrived 20 s late). One retry a minute later
+      # covers that; a second failure stops the run as before.
       - name: Set up EAS CLI
+        id: eas
+        continue-on-error: true
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          packager: pnpm
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Wait a minute before trying again
+        if: steps.eas.outcome == 'failure'
+        run: |
+          echo "::warning::Installing eas-cli failed (often a package release in progress on npm). Trying again in 60 seconds."
+          sleep 60
+
+      - name: Set up EAS CLI (second try)
+        if: steps.eas.outcome == 'failure'
         uses: expo/expo-github-action@v8
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
