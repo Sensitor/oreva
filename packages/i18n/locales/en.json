@@ -185,25 +185,16 @@
       "chipOther": "Another option",
       "tags": "Tags",
       "iconButtons": "Icon buttons",
-      "iconNote": "The floating button sits over a map or a photo.",
+      "iconNote": "The round paper button sits over a photograph or the map.",
       "rows": "Rows",
       "rowLink": "Link row",
       "rowHint": "Opens another screen",
       "rowToggle": "Toggle row",
-      "progress": "Progress"
+      "progress": "Progress",
+      "pill": "Pill, with an arrow"
     },
     "signatures": {
-      "line": "Rules and stamps",
-      "lineNote": "Straight rules, as on a printed programme: under a title, above the active tab, and as progress, with a square stamped for each step done.",
       "lineProgress": "Program progress",
-      "cover": "Printed blocks",
-      "coverKicker": "Week 1 · Day 3",
-      "coverTitle": "Long spine, quiet core",
-      "coverMeta": "Example text for the style guide",
-      "header": "Editorial header",
-      "headerKicker": "Monaco · This week",
-      "headerTitle": "Discover",
-      "headerIntro": "The top of a main screen: the masthead between two rules, then the serif title.",
       "icons": "Icons",
       "iconsNote": "Drawn on a 24 grid with a single 1.5 stroke and round ends.",
       "iconNames": {
@@ -220,15 +211,22 @@
         "breath": "Breath",
         "near": "Near me"
       },
-      "cutPaper": "Cut paper",
-      "cutPaperNote": "Flat shapes cut by hand, slightly irregular, laid down at strong moments only: the Today block, a finished session, your week. No gradient, no photograph pretending to be real.",
-      "shapeNames": {
-        "sun": "Sun",
-        "leaf": "Leaf",
-        "seed": "Seed",
-        "pebble": "Stone"
-      },
-      "weekExample": "Example week: 2 sessions"
+      "weekExample": "Example week: 2 sessions",
+      "laLigne": "La Ligne",
+      "laLigneNote": "One hand-drawn stroke that draws itself once, used sparingly: under Today's greeting and at the end of a session.",
+      "photo": "Photography",
+      "photoNote": "Only for ORÉVA's own sessions and programs: edge to edge, or as 4:5 covers. Never a partner's studio, instructor or class (C-8).",
+      "dropCap": "Drop cap",
+      "dropCapNote": "A partner's page opens on their tint with their initial, tone on tone: type and colour instead of a stock photograph.",
+      "monograms": "Monograms",
+      "monogramsNote": "Initials on a tint, inside a fine iris ring set a little apart, like a seal. The serif from 52 pt, the sans below.",
+      "week": "The week",
+      "weekNote": "Seven rings, filled in iris for each day a session was finished on this phone; today ringed in iris.",
+      "facts": "Fact strip",
+      "tabs": "Views",
+      "tabsNote": "Two views of one screen; the iris rule slides on a spring, like the tab bar.",
+      "tabOne": "Programs",
+      "tabTwo": "Sessions"
     }
   },
   "a11y": {

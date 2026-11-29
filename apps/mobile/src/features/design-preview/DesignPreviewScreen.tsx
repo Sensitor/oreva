@@ -17,29 +17,33 @@ import { Bell, ChevronLeft } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import {
   AppText,
   Badge,
   Button,
   Chip,
-  CutShape,
-  EditorialCover,
-  EditorialHeader,
-  IconButton,
-  FactList,
-  Line,
   LinkRow,
   NearIcon,
   orevaIcons,
-  ProgressRing,
   SampleBadge,
   Screen,
   ToggleRow,
-  WeekStones,
   type ButtonVariant,
-  type CutShapeName,
   type OrevaIconName,
 } from '@/ui';
+import {
+  EditorialImage,
+  EditorialTabs,
+  FactStrip,
+  LaLigne,
+  Monogram,
+  photoFor,
+  ProgressThread,
+  RoundButton,
+  TypeHero,
+  WeekRings,
+} from '@/ui/editorial';
 import { weekdayLabels } from '@/lib/week';
 
 type SwatchKey =
@@ -81,13 +85,9 @@ const MOTIONS = [
 
 const BUTTONS: readonly ButtonVariant[] = ['primary', 'secondary', 'accent', 'quiet', 'text'];
 const CHIPS = ['chipSelected', 'chipOption', 'chipOther'] as const;
-const CUT_SHAPES: readonly { name: CutShapeName; color: string }[] = [
-  { name: 'sun', color: palette.lavender[100] },
-  { name: 'leaf', color: palette.plum[700] },
-  { name: 'seed', color: palette.lavender[400] },
-  { name: 'pebble', color: palette.cream[500] },
-];
-const SAMPLE_NUMERAL = '01';
+/** Sample names for the monograms (fictional, like the demo data). */
+const SAMPLE_NAMES = ['Léa M.', 'Atelier Rivage', 'Anya K.'] as const;
+const SAMPLE_TONES = ['lilac', 'sand', 'mist'] as const;
 const ICON_NAMES = Object.keys(orevaIcons) as OrevaIconName[];
 
 /** Sample numerals for the serif: a class time and a timer, as the app shows them. */
@@ -122,6 +122,8 @@ export function DesignPreviewScreen() {
   const { t, i18n } = useTranslation();
   const [chip, setChip] = useState<(typeof CHIPS)[number]>('chipSelected');
   const [toggle, setToggle] = useState(true);
+  const [view, setView] = useState<'one' | 'two'>('one');
+  const still = useSharedValue(0);
 
   return (
     <Screen withTabBar={false}>
@@ -280,6 +282,13 @@ export function DesignPreviewScreen() {
               />
             ))}
             <Button label={t('designPreview.components.disabled')} disabled />
+            <Button
+              label={t('designPreview.components.pill')}
+              shape="pill"
+              withArrow
+              onPress={() => undefined}
+              testID="button-pill"
+            />
           </View>
           <View style={styles.plumPanel}>
             <Button
@@ -299,6 +308,7 @@ export function DesignPreviewScreen() {
             {CHIPS.map((key) => (
               <Chip
                 key={key}
+                shape="pill"
                 label={t(`designPreview.components.${key}`)}
                 selected={chip === key}
                 onPress={() => setChip(key)}
@@ -316,21 +326,20 @@ export function DesignPreviewScreen() {
         </Sub>
         <Sub title={t('designPreview.components.iconButtons')}>
           <View style={styles.wrap}>
-            <IconButton
+            <RoundButton
               icon={ChevronLeft}
               accessibilityLabel={t('a11y.back')}
               onPress={() => undefined}
             />
-            <IconButton
+            <RoundButton
               icon={Bell}
               accessibilityLabel={t('a11y.notifications')}
               onPress={() => undefined}
             />
-            <IconButton
+            <RoundButton
               icon={NearIcon}
               accessibilityLabel={t('discover.nearMe')}
               onPress={() => undefined}
-              floating
             />
           </View>
           <AppText variant="footnote" color="textSecondary">
@@ -354,99 +363,88 @@ export function DesignPreviewScreen() {
           </View>
         </Sub>
         <Sub title={t('designPreview.components.progress')}>
-          <View style={styles.wrap}>
-            <ProgressRing progress={0.4} />
-            <ProgressRing progress={0.7} size={112} strokeWidth={5} />
-          </View>
+          <ProgressThread value={3 / 7} label={t('designPreview.signatures.lineProgress')} />
         </Sub>
       </Section>
 
       <Section title={t('designPreview.sections.signatures')}>
-        <Sub title={t('designPreview.signatures.header')}>
-          <EditorialHeader
-            kicker={t('designPreview.signatures.headerKicker')}
-            title={t('designPreview.signatures.headerTitle')}
-            intro={t('designPreview.signatures.headerIntro')}
-          />
-        </Sub>
-        <Sub title={t('designPreview.signatures.line')}>
-          <AppText variant="footnote" color="textSecondary">
-            {t('designPreview.signatures.lineNote')}
-          </AppText>
-          <View style={styles.lines}>
-            <Line />
-            <Line variant="tab" />
+        <Sub title={t('designPreview.signatures.laLigne')}>
+          <View testID="signature-la-ligne">
+            <LaLigne width={160} />
           </View>
-          <Line
-            variant="progress"
-            value={3 / 7}
-            steps={7}
-            accessibilityLabel={t('designPreview.signatures.lineProgress')}
-            testID="line-progress"
-          />
-        </Sub>
-        <Sub title={t('designPreview.signatures.cutPaper')}>
           <AppText variant="footnote" color="textSecondary">
-            {t('designPreview.signatures.cutPaperNote')}
+            {t('designPreview.signatures.laLigneNote')}
           </AppText>
-          <View style={styles.shapes}>
-            {CUT_SHAPES.map(({ name, color }) => (
-              <View key={name} style={styles.shapeCell} testID={`cut-${name}`}>
-                <View style={styles.shapeBox}>
-                  <CutShape shape={name} size={name === 'seed' ? 26 : 56} color={color} />
-                </View>
-                <AppText variant="caption" color="textSecondary">
-                  {t(`designPreview.signatures.shapeNames.${name}`)}
-                </AppText>
-              </View>
+        </Sub>
+        <Sub title={t('designPreview.signatures.photo')}>
+          <View style={styles.photoRow} testID="signature-photo">
+            <EditorialImage photo={photoFor('pg-foundations')} style={styles.photo} />
+            <EditorialImage photo={photoFor('wk-morning-reset')} style={styles.photo} />
+          </View>
+          <AppText variant="footnote" color="textSecondary">
+            {t('designPreview.signatures.photoNote')}
+          </AppText>
+        </Sub>
+        <Sub title={t('designPreview.signatures.dropCap')}>
+          <View style={styles.dropCap} testID="signature-drop-cap">
+            <TypeHero tone="sand" glyph="A" height={180} scrollY={still} />
+          </View>
+          <AppText variant="footnote" color="textSecondary">
+            {t('designPreview.signatures.dropCapNote')}
+          </AppText>
+        </Sub>
+        <Sub title={t('designPreview.signatures.monograms')}>
+          <View style={styles.wrap} testID="signature-monograms">
+            {SAMPLE_NAMES.map((name, index) => (
+              <Monogram
+                key={name}
+                name={name}
+                size={index === 0 ? 80 : 52}
+                tone={SAMPLE_TONES[index]}
+              />
             ))}
+            <Monogram name={SAMPLE_NAMES[2]} size={40} />
           </View>
-          <WeekStones
+          <AppText variant="footnote" color="textSecondary">
+            {t('designPreview.signatures.monogramsNote')}
+          </AppText>
+        </Sub>
+        <Sub title={t('designPreview.signatures.week')}>
+          <WeekRings
             days={[true, false, true, false, false, false, false]}
             labels={weekdayLabels(i18n.language)}
+            today={3}
             accessibilityLabel={t('designPreview.signatures.weekExample')}
+            testID="signature-week"
+          />
+          <AppText variant="footnote" color="textSecondary">
+            {t('designPreview.signatures.weekNote')}
+          </AppText>
+        </Sub>
+        <Sub title={t('designPreview.signatures.facts')}>
+          <FactStrip
+            facts={[
+              { label: t('classDetail.level'), value: t('level.beginner') },
+              {
+                label: t('classDetail.duration'),
+                value: t('common.durationMinutes', { count: 20 }),
+              },
+              { label: t('practice.equipment'), value: t('equipment.none') },
+            ]}
           />
         </Sub>
-        <Sub title={t('designPreview.signatures.cover')}>
-          <EditorialCover
-            tone="paper"
-            kicker={t('designPreview.signatures.coverKicker')}
-            title={t('designPreview.signatures.coverTitle')}
-            meta={t('designPreview.signatures.coverMeta')}
-            badge={<SampleBadge />}
-          >
-            <FactList
-              facts={[
-                { label: t('classDetail.level'), value: t('level.beginner') },
-                {
-                  label: t('classDetail.duration'),
-                  value: t('common.durationMinutes', { count: 20 }),
-                },
-              ]}
-            />
-          </EditorialCover>
-          <EditorialCover
-            tone="sand"
-            kicker={t('designPreview.signatures.coverKicker')}
-            title={t('designPreview.signatures.coverTitle')}
-            meta={t('designPreview.signatures.coverMeta')}
+        <Sub title={t('designPreview.signatures.tabs')}>
+          <EditorialTabs
+            tabs={[
+              { key: 'one', label: t('designPreview.signatures.tabOne') },
+              { key: 'two', label: t('designPreview.signatures.tabTwo') },
+            ]}
+            selected={view}
+            onSelect={setView}
           />
-          <EditorialCover
-            tone="plum"
-            shapes
-            numeral={SAMPLE_NUMERAL}
-            kicker={t('designPreview.signatures.coverKicker')}
-            title={t('designPreview.signatures.coverTitle')}
-            meta={t('designPreview.signatures.coverMeta')}
-          >
-            <Button
-              variant="paper"
-              label={t('designPreview.components.paper')}
-              withArrow
-              fullWidth
-              onPress={() => undefined}
-            />
-          </EditorialCover>
+          <AppText variant="footnote" color="textSecondary">
+            {t('designPreview.signatures.tabsNote')}
+          </AppText>
         </Sub>
         <Sub title={t('designPreview.signatures.icons')}>
           <View style={styles.icons}>
@@ -499,6 +497,19 @@ function Sub({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  photoRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  photo: {
+    flex: 1,
+    aspectRatio: 4 / 5,
+    borderRadius: radii.card,
+  },
+  dropCap: {
+    borderRadius: radii.cover,
+    overflow: 'hidden',
+  },
   sub: {
     gap: spacing.sm,
     paddingBottom: spacing.md,
@@ -517,25 +528,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
-  },
-  lines: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
-  },
-  shapes: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  shapeCell: {
-    alignItems: 'center',
-    gap: spacing.xxs,
-  },
-  shapeBox: {
-    width: 64,
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   icons: {
     flexDirection: 'row',

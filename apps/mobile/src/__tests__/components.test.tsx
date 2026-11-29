@@ -8,22 +8,15 @@ import { Animated, StyleSheet } from 'react-native';
 import { useReduceMotion } from '@/theme/useReduceMotion';
 import { weekOf } from '@/lib/week';
 import {
+  AppText,
   Button,
   Chip,
-  EditorialCover,
   IconButton,
-  Line,
   NearIcon,
   orevaIcons,
   PressableScale,
   SampleBadge,
-  CutShape,
-  FactList,
-  Masthead,
-  Reveal,
-  WeekStones,
 } from '@/ui';
-import { AppText } from '@/ui';
 import { renderWithProviders } from '@/test-utils';
 
 jest.mock('@/theme/useReduceMotion', () => ({ useReduceMotion: jest.fn(() => false) }));
@@ -157,62 +150,8 @@ describe('SampleBadge', () => {
   });
 });
 
-describe('Rules (La Ligne, printed)', () => {
-  it('is a labelled progress bar in its progress form', async () => {
-    await renderWithProviders(
-      <Line variant="progress" value={3 / 7} steps={7} accessibilityLabel="Program progress" />,
-    );
-    const bar = screen.getByRole('progressbar', { name: 'Program progress' });
-    expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 43 });
-  });
-
-  it('is hidden from screen readers when decorative', async () => {
-    await renderWithProviders(<Line testID="underline" />);
-    expect(screen.queryByTestId('underline')).toBeNull();
-    expect(screen.getByTestId('underline', { includeHiddenElements: true })).toBeTruthy();
-  });
-
-  it('grows to its value in 600 ms, or is drawn at once with Reduce Motion', async () => {
-    const timing = jest.spyOn(Animated, 'timing');
-    await renderWithProviders(<Line variant="progress" value={0.5} accessibilityLabel="P" />);
-    expect(timing).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ toValue: 0.5, duration: motion.duration.progress }),
-    );
-    timing.mockClear();
-    jest.mocked(useReduceMotion).mockReturnValue(true);
-    await renderWithProviders(<Line variant="progress" value={0.5} accessibilityLabel="P" />);
-    expect(timing).not.toHaveBeenCalled();
-    timing.mockRestore();
-  });
-});
-
-describe('Printed blocks', () => {
-  it('sets paper text on the plum block and becomes one button when pressable', async () => {
-    const onPress = jest.fn();
-    await renderWithProviders(
-      <EditorialCover
-        tone="plum"
-        kicker="Week 1"
-        title="Long spine"
-        meta="20 min"
-        onPress={onPress}
-      />,
-    );
-    const cover = screen.getByRole('button', { name: 'Long spine, 20 min' });
-    expect(StyleSheet.flatten(screen.getByText('Long spine').props.style).color).toBe(
-      colors.textOnAccentStrong,
-    );
-    await fireEvent.press(cover);
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
-
-  it('uses the title as a header when not pressable', async () => {
-    await renderWithProviders(<EditorialCover title="Long spine" tone="paper" />);
-    expect(screen.getByRole('header', { name: 'Long spine' })).toBeTruthy();
-  });
-
-  it('keeps gradients out of the app (identity C-9: flat colour only)', () => {
+describe('Editorial direction rules', () => {
+  it('keeps gradients out of the app (editorial direction: flat colour only)', () => {
     const files: string[] = [];
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -230,96 +169,9 @@ describe('Printed blocks', () => {
     );
     expect(offenders).toEqual([]);
   });
-
-  it('lays the cut-paper shapes only when asked, hidden from screen readers', async () => {
-    await renderWithProviders(
-      <>
-        <EditorialCover title="Plain" />
-        <EditorialCover title="Strong moment" tone="plum" shapes numeral="01" />
-      </>,
-    );
-    expect(screen.queryAllByTestId(/^cut-/)).toHaveLength(0);
-    // The numeral is decorative: the title carries the meaning.
-    expect(screen.queryByText('01')).toBeNull();
-    expect(screen.getByText('01', { includeHiddenElements: true })).toBeTruthy();
-  });
-
-  it('opens a page with the masthead and lists facts with dotted leaders', async () => {
-    await renderWithProviders(
-      <>
-        <Masthead label="Tuesday 24 November" />
-        <FactList facts={[{ label: 'Duration', value: '20 min' }]} onPlum />
-      </>,
-    );
-    expect(screen.getByText('Tuesday 24 November')).toBeTruthy();
-    expect(screen.getByLabelText('Duration, 20 min')).toBeTruthy();
-  });
 });
 
-describe('Cut paper and motion', () => {
-  it('settles a shape like paper laid down, unless Reduce Motion is on', async () => {
-    const timing = jest.spyOn(Animated, 'timing');
-    await renderWithProviders(
-      <CutShape shape="sun" size={80} color={colors.accentSoft} delay={120} />,
-    );
-    expect(timing).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ duration: motion.duration.slow, delay: 120 }),
-    );
-    timing.mockClear();
-    jest.mocked(useReduceMotion).mockReturnValue(true);
-    await renderWithProviders(<CutShape shape="sun" size={80} color={colors.accentSoft} />);
-    expect(timing).not.toHaveBeenCalled();
-    timing.mockRestore();
-  });
-
-  it('staggers screen entrances, first five only, and skips them with Reduce Motion', async () => {
-    const timing = jest.spyOn(Animated, 'timing');
-    await renderWithProviders(
-      <>
-        <Reveal index={2}>
-          <AppText>{'Third'}</AppText>
-        </Reveal>
-        <Reveal index={7}>
-          <AppText>{'Eighth'}</AppText>
-        </Reveal>
-      </>,
-    );
-    expect(timing).toHaveBeenCalledTimes(1);
-    expect(timing).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({
-        duration: motion.duration.entrance,
-        delay: 2 * motion.stagger,
-      }),
-    );
-    timing.mockClear();
-    jest.mocked(useReduceMotion).mockReturnValue(true);
-    await renderWithProviders(
-      <Reveal index={0}>
-        <AppText>{'First'}</AppText>
-      </Reveal>,
-    );
-    expect(timing).not.toHaveBeenCalled();
-    expect(screen.getByText('First')).toBeTruthy();
-    timing.mockRestore();
-  });
-
-  it('fills one stone per day with a finished session', async () => {
-    await renderWithProviders(
-      <WeekStones
-        days={[true, false, true, false, false, false, false]}
-        labels={['M', 'T', 'W', 'T', 'F', 'S', 'S']}
-        accessibilityLabel="2 sessions this week"
-      />,
-    );
-    expect(screen.getByLabelText('2 sessions this week')).toBeTruthy();
-    const count = (id: string) =>
-      screen.queryAllByTestId(id, { includeHiddenElements: true }).length;
-    expect(count('stone-done')).toBe(2);
-    expect(count('stone-empty')).toBe(5);
-  });
-
+describe('The week', () => {
   it('counts the week from Monday, in the phone time zone, from finished sessions only', () => {
     // Wednesday 25 November 2026, 10:00 local time.
     const now = new Date(2026, 10, 25, 10, 0).getTime();
@@ -354,21 +206,5 @@ describe('ORÉVA icons', () => {
       expect(screen.queryByTestId(`icon-${name}`)).toBeNull();
       expect(screen.getByTestId(`icon-${name}`, { includeHiddenElements: true })).toBeTruthy();
     }
-  });
-});
-
-describe('La Ligne steps', () => {
-  it('fills a step only once it is done', async () => {
-    const count = (id: string) =>
-      screen.queryAllByTestId(id, { includeHiddenElements: true }).length;
-    await renderWithProviders(
-      <Line variant="progress" value={0} steps={4} accessibilityLabel="Steps" />,
-    );
-    expect(count('line-step-done')).toBe(0);
-    expect(count('line-step-todo')).toBe(4);
-    await renderWithProviders(
-      <Line variant="progress" value={2 / 4} steps={4} accessibilityLabel="Steps" />,
-    );
-    expect(count('line-step-done')).toBe(2);
   });
 });

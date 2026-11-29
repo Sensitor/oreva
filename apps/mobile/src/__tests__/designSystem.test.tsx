@@ -7,7 +7,7 @@ import { fontAssets } from '@/theme/fonts';
 import { AppText } from '@/ui';
 import { renderWithProviders } from '@/test-utils';
 
-describe('Design system (phases A and B)', () => {
+describe('Design system (editorial direction)', () => {
   let warn: ReturnType<typeof jest.spyOn>;
   beforeEach(() => {
     warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -45,7 +45,12 @@ describe('Design system (phases A and B)', () => {
       expect(await screen.findByText(components)).toBeTruthy();
       expect(screen.getByText(signatures)).toBeTruthy();
       expect(screen.getByRole('progressbar', { name: progress })).toBeTruthy();
-      expect(screen.getAllByTestId(/^cut-(sun|leaf|seed|pebble)$/)).toHaveLength(4);
+      // The editorial signatures, as the app uses them.
+      for (const id of ['la-ligne', 'photo', 'drop-cap', 'monograms', 'week']) {
+        expect(
+          screen.getAllByTestId(`signature-${id}`, { includeHiddenElements: true }).length,
+        ).toBeGreaterThan(0);
+      }
       expect(
         screen.getAllByTestId(/^icon-/, { includeHiddenElements: true }).length,
       ).toBeGreaterThanOrEqual(12);

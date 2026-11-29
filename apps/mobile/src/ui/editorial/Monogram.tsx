@@ -1,7 +1,7 @@
 import { colors, radii, tints, type TintName } from '@oreva/tokens';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../AppText';
-import { initialsOf } from '../Avatar';
+import { initialsOf } from '../initials';
 
 /**
  * A partner's portrait until a photograph used with permission exists (P-15,
