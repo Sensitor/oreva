@@ -121,3 +121,42 @@ describe('Tab bar, editorial direction', () => {
     }
   });
 });
+
+describe('Connect tab, the Circle that matters now', () => {
+  it('features the Circle with a challenge, with a thread per sharing member', async () => {
+    await renderWithProviders(<ConnectScreen />);
+    expect(await screen.findByText('8 sessions in 4 weeks')).toBeTruthy();
+    const threads = screen.getAllByRole('progressbar');
+    expect(threads.length).toBeGreaterThan(0);
+    for (const thread of threads) {
+      expect(String(thread.props.accessibilityLabel)).toMatch(/, \d+ of 8 sessions$/);
+    }
+    // A member who does not share their activity: said, never guessed.
+    expect(screen.getByText('Activity not shared')).toBeTruthy();
+  });
+
+  it('opens the featured Circle and its last shared class', async () => {
+    await renderWithProviders(<ConnectScreen />);
+    await fireEvent.press(await screen.findByTestId('open-featured-circle'));
+    expect(router.push).toHaveBeenCalledWith('/circles/circle-morning-crew');
+    await fireEvent.press(await screen.findByTestId('featured-shared-class'));
+    expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/classes\//));
+  });
+
+  it('lists the other Circles below, and keeps the medallions decorative', async () => {
+    await renderWithProviders(<ConnectScreen />);
+    expect(await screen.findByRole('header', { name: 'Your other Circles' })).toBeTruthy();
+    expect(screen.getByTestId('circle-circle-weekend-riviera')).toBeTruthy();
+    expect(screen.queryAllByTestId('medallion')).toHaveLength(0);
+    expect(
+      screen.queryAllByTestId('medallion', { includeHiddenElements: true }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('renders the same with Reduce Motion on', async () => {
+    jest.mocked(useReduceMotion).mockReturnValue(true);
+    await renderWithProviders(<ConnectScreen />);
+    expect(await screen.findByText('8 sessions in 4 weeks')).toBeTruthy();
+    expect(screen.getByTestId('create-circle')).toBeTruthy();
+  });
+});
