@@ -1,6 +1,5 @@
-import { DEMO_SELF_ID, resolveLocalizedText, type Circle, type CircleMessage } from '@oreva/core';
+import { DEMO_SELF_ID, type Circle, type CircleMessage } from '@oreva/core';
 import { colors, radii, spacing, touchTarget } from '@oreva/tokens';
-import { router } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,9 +13,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useClassDetail } from '@/data/hooks';
-import { useLocaleSettings } from '@/i18n/I18nProvider';
-import { classWhen } from '@/lib/format';
 import { usePrototypeStore } from '@/prototype/PrototypeStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AppText, EmptyState, LotusIcon, SampleBadge, ScreenHeader, Skeleton } from '@/ui';
@@ -28,6 +24,7 @@ import {
   ProgressThread,
   SpringPressable,
 } from '@/ui/editorial';
+import { SharedClass } from './SharedClass';
 import { useCircleView } from './useCircleView';
 
 const MAX_MESSAGE_LENGTH = 1000;
@@ -309,52 +306,6 @@ function Message({
   );
 }
 
-function SharedClass({ classId }: { classId: string }) {
-  const { t } = useTranslation();
-  const { locale, formatLocale } = useLocaleSettings();
-  const { data } = useClassDetail(classId);
-  if (!data) {
-    return null;
-  }
-  const title =
-    resolveLocalizedText(data.session.title, locale, data.session.sourceLanguage)?.text ?? '';
-  const when = classWhen(data.session, data.city, formatLocale);
-  // A shared class, like a line of the timetable: its time in serif, what and where.
-  return (
-    <SpringPressable
-      accessibilityRole="button"
-      accessibilityLabel={[
-        t('connect.sharedClass'),
-        title,
-        `${when.date} ${when.time}`,
-        data.organization.name,
-      ].join(', ')}
-      onPress={() => router.push(`/classes/${classId}`)}
-      pressedScale={0.98}
-      style={styles.shared}
-      testID="shared-class"
-    >
-      <View style={styles.sharedTime}>
-        <AppText variant="caption" weight="semibold" color="textLink" numberOfLines={1}>
-          {when.date}
-        </AppText>
-        <AppText variant="title2" color="textBrand">
-          {when.time}
-        </AppText>
-      </View>
-      <View style={styles.flex}>
-        <AppText variant="caption" color="textSecondary">
-          {t('connect.sharedClass')}
-        </AppText>
-        <AppText variant="bodyStrong">{title}</AppText>
-        <AppText variant="footnote" color="textSecondary">
-          {data.organization.name}
-        </AppText>
-      </View>
-    </SpringPressable>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -448,20 +399,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
     borderBottomStartRadius: radii.md,
-  },
-  shared: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.xxs,
-    padding: spacing.sm,
-    borderRadius: radii.lg + 6,
-    backgroundColor: colors.background,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-  },
-  sharedTime: {
-    minWidth: 60,
   },
   composer: {
     flexDirection: 'row',

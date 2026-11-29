@@ -73,3 +73,27 @@ Scope: Connect (the tab and a Circle's page) and the tab bar, in two separate co
 
 * The feel on the iPhone: the tab rule sliding, the keyboard rising under the composer, the long-press on a message (report, block).
 * VoiceOver on the device; Android.
+
+## Second pass on the Connect tab (29 November 2026)
+
+After the iPhone review, the founders found that the Connect tab did not look as transformed as the others: Today, Practice and Discover open on a photograph or a colour panel, Connect opened on a title and lists. The tab now opens like the others.
+
+1. **A lilac panel** under the status bar, holding:
+   - your Circles' medallions side by side, like seals (a shade deeper than the panel, so they read on it);
+   - the serif title and the intro;
+   - the two ways in as pills.
+2. **A cream sheet** laid over the panel, as on Today and the detail pages.
+3. **The Circle that matters now**, as a large paper card. It is the Circle with a challenge, or else the first one. The card holds:
+   - its medallion, its name in serif and its members, as one button that opens it;
+   - **the challenge, right on the tab**, with a thread per member who shares their activity. "Activity not shared" is said for the others, never guessed.
+   - **the last class shared** in its conversation, with its time in serif, opening the class;
+   - "Open the Circle".
+4. **Your other Circles** as rows below, then **Following** (monograms) and the privacy note.
+
+The shared-class line is now one component (`SharedClass`), used by the tab and by a Circle's page.
+
+| Connect | Scrolled | FR | RU | iPhone SE | Pro Max |
+| --- | --- | --- | --- | --- | --- |
+| ![](screenshots/v2-connect-std-en.webp) | ![](screenshots/v2-connect-scrolled-std-en.webp) | ![](screenshots/v2-connect-std-fr.webp) | ![](screenshots/v2-connect-std-ru.webp) | ![](screenshots/v2-connect-se-en.webp) | ![](screenshots/v2-connect-max-en.webp) |
+
+Tests: 181 (were 177). The new tests check the featured Circle with its threads and "Activity not shared", opening the Circle and its last shared class, the other Circles listed below, decorative medallions, and Reduce Motion. One earlier test now looks for the followed studio by its button, because its name also appears in the shared class. The native fingerprint is unchanged (`e3776e1e…`).

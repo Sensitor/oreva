@@ -478,7 +478,10 @@
     "emptyCircles": "Vous n’avez pas encore de Circle.",
     "messageActions": "Options du message",
     "privateCircle": "Circle privé",
-    "conversation": "Conversation"
+    "conversation": "Conversation",
+    "openCircle": "Ouvrir le Circle",
+    "otherCircles": "Vos autres Circles",
+    "lastShared": "Dernier cours partagé"
   },
   "profile2": {
     "guestTitle": "Bienvenue sur ORÉVA",

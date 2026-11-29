@@ -1,5 +1,5 @@
-import { resolveLocalizedText } from '@oreva/core';
-import { colors, radii, spacing } from '@oreva/tokens';
+import { DEMO_SELF_ID, resolveLocalizedText, type Circle } from '@oreva/core';
+import { colors, elevation, radii, spacing } from '@oreva/tokens';
 import { router } from 'expo-router';
 import { ChevronRight, KeyRound, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
@@ -11,14 +11,17 @@ import { useLocaleSettings } from '@/i18n/I18nProvider';
 import { usePrototypeStore } from '@/prototype/PrototypeStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { AppText, Button, EmptyState, SampleBadge, Sheet, TAB_BAR_CLEARANCE } from '@/ui';
-import { Enter, Monogram, SpringPressable } from '@/ui/editorial';
+import { Enter, Monogram, ProgressThread, SpringPressable } from '@/ui/editorial';
 import { Medallion } from './Medallion';
+import { SharedClass } from './SharedClass';
 import { useCircleList } from './useCircleView';
 
 /**
- * Connect (pillar 3, P-13), editorial direction: a serif title, the two
- * ways in (create, join), private Circles as rows with their medallion, and
- * the instructors and studios you follow as a rail of monograms.
+ * Connect (pillar 3, P-13), editorial direction. It opens on lilac: your
+ * Circles' medallions laid like seals, the serif title and the two ways in.
+ * On the cream sheet, the Circle that matters now (the one with a
+ * challenge) as a large card with everyone's thread and the last class
+ * shared; then your other Circles, and who you follow as monograms.
  */
 export function ConnectScreen() {
   const { t } = useTranslation();
@@ -59,159 +62,152 @@ export function ConnectScreen() {
     router.push(`/circles/${id}`);
   };
 
+  // The Circle that matters now: the one with a challenge, else the first.
+  const featured = circles.find((circle) => circle.challenge) ?? circles[0];
+  const others = circles.filter((circle) => circle.id !== featured?.id);
+
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + spacing.lg, paddingBottom: TAB_BAR_CLEARANCE + insets.bottom },
-      ]}
+      contentContainerStyle={{ paddingBottom: TAB_BAR_CLEARANCE + insets.bottom }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <Enter index={0} style={styles.header}>
-        <AppText
-          variant="display"
-          color="textBrand"
-          accessibilityRole="header"
-          style={styles.title}
-        >
-          {t('pillars.connect.title')}
-        </AppText>
-        <AppText variant="body" color="textSecondary">
-          {t('pillars.connect.description')}
-        </AppText>
-      </Enter>
-
-      <Enter index={1} style={styles.actions}>
-        <Button
-          label={t('connect.create')}
-          shape="pill"
-          onPress={() => setCreateOpen(true)}
-          testID="create-circle"
-        />
-        <Button
-          label={t('connect.join')}
-          variant="secondary"
-          shape="pill"
-          onPress={() => setJoinOpen(true)}
-          testID="join-circle"
-        />
-      </Enter>
-
-      <Enter index={2} style={styles.section}>
-        <AppText variant="title2" color="textBrand" accessibilityRole="header">
-          {t('connect.circles')}
-        </AppText>
-        {circles.length === 0 ? <EmptyState title={t('connect.emptyCircles')} /> : null}
-        {circles.map((circle) => {
-          const last = circle.messages[circle.messages.length - 1];
-          const preview =
-            last?.kind === 'text'
-              ? last.body
-              : last?.kind === 'class_share'
-                ? t('connect.sharedClass')
-                : '';
-          return (
-            <SpringPressable
-              key={circle.id}
-              pressedScale={0.98}
-              accessibilityRole="button"
-              accessibilityLabel={`${circle.name}, ${t('connect.members', { count: circle.members.length })}`}
-              onPress={() => router.push(`/circles/${circle.id}`)}
-              testID={`circle-${circle.id}`}
-              style={styles.circle}
-            >
-              <Medallion
-                name={circle.name}
-                members={circle.members.map((member) =>
-                  member.id === 'me' ? t('connect.you') : member.displayName,
-                )}
-              />
-              <View style={styles.flex}>
-                <AppText variant="title2" color="textPrimary" numberOfLines={2}>
-                  {circle.name}
-                </AppText>
-                <AppText variant="footnote" color="textSecondary">
-                  {t('connect.members', { count: circle.members.length })}
-                  {circle.challenge ? ` · ${t('connect.challenge')}` : ''}
-                </AppText>
-                {preview ? (
-                  <AppText variant="footnote" color="textSecondary" numberOfLines={1}>
-                    {preview}
-                  </AppText>
-                ) : null}
-                {circle.isPlaceholder ? <SampleBadge /> : null}
+      <View style={[styles.panel, { paddingTop: insets.top + spacing.md }]}>
+        {circles.length > 0 ? (
+          <Enter index={0} style={styles.seals}>
+            {circles.slice(0, 3).map((circle, index) => (
+              <View key={circle.id} style={index > 0 && styles.sealOverlap}>
+                <Medallion
+                  name={circle.name}
+                  members={circle.members.map((member) =>
+                    member.id === DEMO_SELF_ID ? t('connect.you') : member.displayName,
+                  )}
+                  size={index === 0 ? 76 : 58}
+                  // A shade deeper than the panel, so the seal reads on lilac.
+                  tint="mist"
+                />
               </View>
-              <ChevronRight size={20} color={colors.textSecondary} strokeWidth={1.5} />
-            </SpringPressable>
-          );
-        })}
+            ))}
+          </Enter>
+        ) : null}
+        <Enter index={1} style={styles.header}>
+          <AppText
+            variant="display"
+            color="textBrand"
+            accessibilityRole="header"
+            style={styles.title}
+          >
+            {t('pillars.connect.title')}
+          </AppText>
+          <AppText variant="body" color="textOnPastelSecondary">
+            {t('pillars.connect.description')}
+          </AppText>
+        </Enter>
+        <Enter index={2} style={styles.actions}>
+          <Button
+            label={t('connect.create')}
+            shape="pill"
+            onPress={() => setCreateOpen(true)}
+            testID="create-circle"
+          />
+          <Button
+            label={t('connect.join')}
+            variant="secondary"
+            shape="pill"
+            onPress={() => setJoinOpen(true)}
+            testID="join-circle"
+          />
+        </Enter>
+      </View>
+
+      <View style={styles.sheet}>
+        {featured ? (
+          <Enter index={3}>
+            <FeaturedCircle circle={featured} />
+          </Enter>
+        ) : (
+          <EmptyState title={t('connect.emptyCircles')} />
+        )}
+
+        {others.length > 0 ? (
+          <View style={styles.section}>
+            <AppText variant="title2" color="textBrand" accessibilityRole="header">
+              {t('connect.otherCircles')}
+            </AppText>
+            <View>
+              {others.map((circle) => (
+                <CircleRow key={circle.id} circle={circle} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        <View style={styles.section}>
+          <AppText variant="title2" color="textBrand" accessibilityRole="header">
+            {t('connect.following')}
+          </AppText>
+          {followedOrgs.length + followedInstructors.length === 0 ? (
+            <AppText variant="body" color="textSecondary">
+              {t('connect.followingEmpty')}
+            </AppText>
+          ) : (
+            // Monograms until photographs used with permission exist (P-15, C-8).
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.bleed}
+              contentContainerStyle={styles.portraits}
+            >
+              {followedInstructors.map((instructor) => (
+                <SpringPressable
+                  key={instructor.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={instructor.displayName}
+                  onPress={() => router.push(`/instructors/${instructor.id}`)}
+                  pressedScale={0.96}
+                  style={styles.portrait}
+                >
+                  <Monogram name={instructor.displayName} size={80} />
+                  <AppText variant="callout" weight="semibold" align="center" numberOfLines={2}>
+                    {instructor.displayName}
+                  </AppText>
+                </SpringPressable>
+              ))}
+              {followedOrgs.map((organization) => {
+                const city = resolveLocalizedText(cityName(organization.cityId), locale)?.text;
+                return (
+                  <SpringPressable
+                    key={organization.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={[organization.name, city].filter(Boolean).join(', ')}
+                    onPress={() => router.push(`/organizations/${organization.id}`)}
+                    pressedScale={0.96}
+                    style={styles.portrait}
+                  >
+                    <Monogram name={organization.name} size={80} tone={organization.tone} />
+                    <AppText variant="callout" weight="semibold" align="center" numberOfLines={2}>
+                      {organization.name}
+                    </AppText>
+                    {city ? (
+                      <AppText variant="caption" color="textSecondary" align="center">
+                        {city}
+                      </AppText>
+                    ) : null}
+                  </SpringPressable>
+                );
+              })}
+            </ScrollView>
+          )}
+        </View>
+
         <View style={styles.note}>
           <ShieldCheck size={16} color={colors.textSecondary} strokeWidth={1.75} />
           <AppText variant="footnote" color="textSecondary" style={styles.flex}>
             {t('connect.privateNote')}
           </AppText>
         </View>
-      </Enter>
-
-      <Enter index={3} style={styles.section}>
-        <AppText variant="title2" color="textBrand" accessibilityRole="header">
-          {t('connect.following')}
-        </AppText>
-        {followedOrgs.length + followedInstructors.length === 0 ? (
-          <AppText variant="body" color="textSecondary">
-            {t('connect.followingEmpty')}
-          </AppText>
-        ) : (
-          // Monograms until photographs used with permission exist (P-15, C-8).
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.bleed}
-            contentContainerStyle={styles.portraits}
-          >
-            {followedInstructors.map((instructor) => (
-              <SpringPressable
-                key={instructor.id}
-                accessibilityRole="button"
-                accessibilityLabel={instructor.displayName}
-                onPress={() => router.push(`/instructors/${instructor.id}`)}
-                pressedScale={0.96}
-                style={styles.portrait}
-              >
-                <Monogram name={instructor.displayName} size={80} />
-                <AppText variant="callout" weight="semibold" align="center" numberOfLines={2}>
-                  {instructor.displayName}
-                </AppText>
-              </SpringPressable>
-            ))}
-            {followedOrgs.map((organization) => {
-              const city = resolveLocalizedText(cityName(organization.cityId), locale)?.text;
-              return (
-                <SpringPressable
-                  key={organization.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={[organization.name, city].filter(Boolean).join(', ')}
-                  onPress={() => router.push(`/organizations/${organization.id}`)}
-                  pressedScale={0.96}
-                  style={styles.portrait}
-                >
-                  <Monogram name={organization.name} size={80} tone={organization.tone} />
-                  <AppText variant="callout" weight="semibold" align="center" numberOfLines={2}>
-                    {organization.name}
-                  </AppText>
-                  {city ? (
-                    <AppText variant="caption" color="textSecondary" align="center">
-                      {city}
-                    </AppText>
-                  ) : null}
-                </SpringPressable>
-              );
-            })}
-          </ScrollView>
-        )}
-      </Enter>
+      </View>
 
       <Sheet visible={createOpen} title={t('connect.create')} onClose={() => setCreateOpen(false)}>
         <AppText variant="callout">{t('connect.nameLabel')}</AppText>
@@ -261,14 +257,183 @@ export function ConnectScreen() {
   );
 }
 
+/** Display name of a member, "You" for the member on this phone. */
+function useMemberName(circle: Circle) {
+  const { t } = useTranslation();
+  return (memberId: string) =>
+    memberId === DEMO_SELF_ID
+      ? t('connect.you')
+      : (circle.members.find((m) => m.id === memberId)?.displayName ?? '');
+}
+
+/**
+ * The Circle that matters now, as a large paper card: its medallion and name
+ * (one button that opens it), the challenge with a thread per member who
+ * shares their activity (never a guess for the others), and the last class
+ * shared in the conversation.
+ */
+function FeaturedCircle({ circle }: { circle: Circle }) {
+  const { t } = useTranslation();
+  const memberName = useMemberName(circle);
+  const names = circle.members.map((member) => memberName(member.id));
+  const challenge = circle.challenge;
+  const lastShare = [...circle.messages].reverse().find((m) => m.kind === 'class_share');
+  const open = () => router.push(`/circles/${circle.id}`);
+
+  return (
+    <View style={styles.card}>
+      <SpringPressable
+        accessibilityRole="button"
+        accessibilityLabel={`${circle.name}, ${t('connect.members', { count: circle.members.length })}`}
+        onPress={open}
+        pressedScale={0.98}
+        style={styles.cardHead}
+        testID={`circle-${circle.id}`}
+      >
+        <Medallion name={circle.name} members={names} size={60} />
+        <View style={styles.flex}>
+          <AppText variant="title1" color="textPrimary" numberOfLines={2}>
+            {circle.name}
+          </AppText>
+          <AppText variant="footnote" color="textSecondary" numberOfLines={2}>
+            {t('connect.members', { count: circle.members.length })} · {names.join(', ')}
+          </AppText>
+          {circle.isPlaceholder ? (
+            <View style={styles.badge}>
+              <SampleBadge />
+            </View>
+          ) : null}
+        </View>
+      </SpringPressable>
+
+      {challenge ? (
+        <View style={styles.challenge}>
+          <AppText variant="kicker" color="textLink">
+            {t('connect.challenge')}
+          </AppText>
+          <AppText variant="title2" color="textBrand">
+            {challenge.title}
+          </AppText>
+          {circle.members.map((member) => {
+            const done = challenge.progress[member.id];
+            const shared = member.sharesActivity && done !== undefined;
+            const progress = shared
+              ? t('connect.challengeProgress', { done, target: challenge.targetSessions })
+              : t('connect.activityHidden');
+            return (
+              <View key={member.id} style={styles.member}>
+                <View style={styles.memberTop}>
+                  <AppText
+                    variant="callout"
+                    weight="semibold"
+                    style={styles.flex}
+                    numberOfLines={1}
+                  >
+                    {memberName(member.id)}
+                  </AppText>
+                  <AppText variant="footnote" color="textSecondary">
+                    {progress}
+                  </AppText>
+                </View>
+                {shared ? (
+                  <ProgressThread
+                    value={done / challenge.targetSessions}
+                    label={`${memberName(member.id)}, ${progress}`}
+                  />
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {lastShare?.kind === 'class_share' ? (
+        <View style={styles.lastShared}>
+          <AppText variant="kicker" color="textSecondary">
+            {t('connect.lastShared')}
+          </AppText>
+          <SharedClass classId={lastShare.classId} testID="featured-shared-class" />
+        </View>
+      ) : null}
+
+      <View style={styles.cardAction}>
+        <Button
+          label={t('connect.openCircle')}
+          variant="secondary"
+          shape="pill"
+          withArrow
+          onPress={open}
+          testID="open-featured-circle"
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Another Circle: its medallion, its name in serif, members and the last message. */
+function CircleRow({ circle }: { circle: Circle }) {
+  const { t } = useTranslation();
+  const last = circle.messages[circle.messages.length - 1];
+  const preview =
+    last?.kind === 'text'
+      ? last.body
+      : last?.kind === 'class_share'
+        ? t('connect.sharedClass')
+        : '';
+  return (
+    <SpringPressable
+      pressedScale={0.98}
+      accessibilityRole="button"
+      accessibilityLabel={`${circle.name}, ${t('connect.members', { count: circle.members.length })}`}
+      onPress={() => router.push(`/circles/${circle.id}`)}
+      testID={`circle-${circle.id}`}
+      style={styles.row}
+    >
+      <Medallion
+        name={circle.name}
+        members={circle.members.map((member) =>
+          member.id === DEMO_SELF_ID ? t('connect.you') : member.displayName,
+        )}
+      />
+      <View style={styles.flex}>
+        <AppText variant="title2" color="textPrimary" numberOfLines={2}>
+          {circle.name}
+        </AppText>
+        <AppText variant="footnote" color="textSecondary">
+          {t('connect.members', { count: circle.members.length })}
+          {circle.challenge ? ` · ${t('connect.challenge')}` : ''}
+        </AppText>
+        {preview ? (
+          <AppText variant="footnote" color="textSecondary" numberOfLines={1}>
+            {preview}
+          </AppText>
+        ) : null}
+        {circle.isPlaceholder ? <SampleBadge /> : null}
+      </View>
+      <ChevronRight size={20} color={colors.textSecondary} strokeWidth={1.5} />
+    </SpringPressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
+  // The lilac panel the tab opens on.
+  panel: {
+    backgroundColor: colors.tintLilac,
     paddingHorizontal: spacing.gutter,
-    gap: spacing.xl,
+    paddingBottom: radii.sheet + spacing.xl,
+    gap: spacing.md,
+  },
+  seals: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  // Side by side: each medallion's member seals need their own room.
+  sealOverlap: {
+    marginStart: spacing.xs,
   },
   header: {
     gap: spacing.xs,
@@ -282,11 +447,56 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     flexWrap: 'wrap',
   },
+  // The cream sheet laid over the panel.
+  sheet: {
+    marginTop: -radii.sheet,
+    borderTopStartRadius: radii.sheet,
+    borderTopEndRadius: radii.sheet,
+    backgroundColor: colors.background,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.gutter,
+    gap: spacing.xl,
+  },
+  card: {
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radii.cover,
+    backgroundColor: colors.surface,
+    boxShadow: elevation.soft,
+  },
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  badge: {
+    flexDirection: 'row',
+    marginTop: spacing.xxs,
+  },
+  challenge: {
+    gap: spacing.sm,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderSubtle,
+  },
+  member: {
+    gap: 0,
+  },
+  memberTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  lastShared: {
+    gap: spacing.xxs,
+  },
+  cardAction: {
+    flexDirection: 'row',
+  },
   section: {
     gap: spacing.sm,
   },
-  // A Circle: its medallion, its name in serif, members and the last message, on a fine rule.
-  circle: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -314,7 +524,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.xs,
     alignItems: 'flex-start',
-    marginTop: spacing.xs,
   },
   input: {
     minHeight: 52,

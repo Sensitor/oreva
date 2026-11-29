@@ -36,7 +36,8 @@ describe('Connect', () => {
     expect(await screen.findByText('Morning crew')).toBeTruthy();
     expect(screen.getByText(new RegExp(members))).toBeTruthy();
     expect(await screen.findByText('Léa M.')).toBeTruthy();
-    expect(screen.getByText('Atelier Rivage')).toBeTruthy();
+    // Followed studio (it also appears in the last class shared on the Circle card).
+    expect(screen.getByRole('button', { name: /^Atelier Rivage/ })).toBeTruthy();
   });
 
   it('creates a Circle on this phone and opens it', async () => {

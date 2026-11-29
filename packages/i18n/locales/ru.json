@@ -492,7 +492,10 @@
     "emptyCircles": "У вас пока нет Circle.",
     "messageActions": "Действия с сообщением",
     "privateCircle": "Закрытый Circle",
-    "conversation": "Переписка"
+    "conversation": "Переписка",
+    "openCircle": "Открыть Circle",
+    "otherCircles": "Другие ваши Circles",
+    "lastShared": "Последнее занятие, которым поделились"
   },
   "profile2": {
     "guestTitle": "Добро пожаловать в ORÉVA",
